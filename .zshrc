@@ -28,19 +28,18 @@ sources+="plugins.zsh" # Loads plugins asyncronously
 sources+="keybinds.zsh"
 sources+="languages.zsh"
 sources+="newt.zsh"
-sources+="aliases/core.zsh"
 sources+="aliases/.env"
 
-# Local aliases
-for f in $ZSHCONF/aliases/local_*.zsh(N); do
-  sources+="${f#$ZSHCONF/}"
+# Load aliases
+for f in $ZSHCONF/aliases/*.zsh(N); do
+    sources+="${f#$ZSHCONF/}"
 done
 
 # Source files if they exist
 foreach file (`echo $sources`)
-  if [[ -f "$ZSHCONF/$file" ]]; then
+if [[ -f "$ZSHCONF/$file" ]]; then
     source "$ZSHCONF/$file"
-  fi
+fi
 end
 
 # Eval if installed
