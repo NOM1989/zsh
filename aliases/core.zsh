@@ -20,6 +20,9 @@ alias gb='git branch '
 alias gc='git commit -m '
 alias gac='git add . && git commit -m '
 alias gd='git diff'
+if hash difft 2>/dev/null; then
+  alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
+fi
 alias gpl='git pull'
 alias gp='git push'
 alias gco='git checkout '
