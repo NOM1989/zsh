@@ -13,7 +13,7 @@ cn() {
 alias wifi='nmcli dev wifi list'
 
 # Git
-alias g='git status '
+alias g='git status --short'
 alias gs='git status '
 alias ga='git add '
 alias gb='git branch '
