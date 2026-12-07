@@ -60,3 +60,6 @@ n() {
         deactivate
     fi
 }
+
+# nvim scratch buffer
+alias ns="NVIM_SCRATCH=1 nvim +'setlocal buftype=nofile bufhidden=wipe noswapfile'"
