@@ -49,3 +49,11 @@ hash starship 2>/dev/null && eval "$(starship init zsh)"
 # zprof
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# Carapace - Completions with descriptions
+if hash carapace 2>/dev/null; then
+    zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
+    zstyle ':completion:*:git:*' group-order 'main commands' 'alias commands' 'external commands'
+    export CARAPACE_MATCH=1
+    source <(carapace _carapace)
+fi
