@@ -5,7 +5,7 @@ alias b='btop'
 alias cd..='cd ..'
 # cd and open nvim
 cn() {
-    cd "$1" && nvim
+  cd "$1" && nvim
 }
 alias wifi='nmcli dev wifi list'
 
@@ -19,7 +19,7 @@ alias gac='git add . && git commit -m '
 alias gd='git diff'
 alias gds='git diff --staged'
 if hash difft 2>/dev/null; then
-    alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
+  alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
 fi
 alias gpl='git pull'
 alias gp='git push'
@@ -42,21 +42,21 @@ alias :wq='exit'
 
 # nvim alias with venv support
 n() {
-    local venv_activated=0
+  local venv_activated=0
 
-    # Check if .venv exists in current directory
-    if [[ -d .venv && -f .venv/bin/activate ]]; then
-        source .venv/bin/activate
-        venv_activated=1
-    fi
+  # Check if .venv exists in current directory
+  if [[ -d .venv && -f .venv/bin/activate ]]; then
+    source .venv/bin/activate
+    venv_activated=1
+  fi
 
-    # Launch neovim with any passed arguments
-    nvim "$@"
+  # Launch neovim with any passed arguments
+  nvim "$@"
 
-    # Deactivate venv after neovim exits (if we activated it)
-    if [[ $venv_activated -eq 1 ]]; then
-        deactivate
-    fi
+  # Deactivate venv after neovim exits (if we activated it)
+  if [[ $venv_activated -eq 1 ]]; then
+    deactivate
+  fi
 }
 
 # nvim scratch buffer, fyi: configure nvim to handle NVIM_SCRATCH

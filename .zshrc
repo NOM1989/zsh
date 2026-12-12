@@ -32,7 +32,7 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 
 # Contents of /interactive, numeric prefixes set order
-for f in $ZSHCONF/interactive/*.zsh(N); do
+for f in $ZSHCONF/interactive/**/*.zsh(N); do
     source $f
 done
 unset f

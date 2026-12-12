@@ -1,6 +1,6 @@
 # newt (nmtui, whiptail) colours, matching NvChad bearded-arc
 if [[ $COLORTERM == (truecolor|24bit) ]]; then
-    export NEWT_COLORS='
+  export NEWT_COLORS='
 root=#a1adb7,#19212e
 roottext=#a1adb7,#19212e
 helpline=#1c2433,#69c3ff
@@ -26,8 +26,8 @@ fullscale=,#69c3ff
 emptyscale=,#303847
 '
 else
-    # 16-colour fallback (e.g. Linux console)
-    export NEWT_COLORS='
+  # 16-colour fallback (e.g. Linux console)
+  export NEWT_COLORS='
 root=white,black
 border=white,black
 window=white,black
