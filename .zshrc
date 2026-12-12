@@ -11,49 +11,30 @@ setopt hist_ignore_space # Prevent history entry if preceded with a space
 setopt hist_ignore_dups # Ignore duplicates in history.
 setopt sharehistory # Share history across terminals
 
-# Source environment variables (if they exist)
-# Do this early incase things use them
-[ -f $ZSHCONF/.env ] && source $ZSHCONF/.env
+# Detect agent shells
+(( ${+CLAUDECODE} )) && ZSH_AGENT=1
+ZSH_AGENT=${ZSH_AGENT:-0}
 
-# Set editors
-export EDITOR="vi"
-export VISUAL="vi"
+# Source environment variables
+[[ -f $ZSHCONF/.env ]] && source $ZSHCONF/.env
+
+# Core: loaded for every shell, agents included
+for f in $ZSHCONF/core/*.zsh(N); do
+    source $f
+done
+unset f
+
+# Agents stop here
+(( ZSH_AGENT )) && return
 
 # Completions (preliminary)
 autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 
-typeset -a sources
-sources+="plugins.zsh" # Loads plugins asyncronously
-sources+="keybinds.zsh"
-sources+="languages.zsh"
-sources+="newt.zsh"
-sources+="aliases/.env"
-
-# Load aliases
-for f in $ZSHCONF/aliases/*.zsh(N); do
-    sources+="${f#$ZSHCONF/}"
+# Contents of /interactive, numeric prefixes set order
+for f in $ZSHCONF/interactive/*.zsh(N); do
+    source $f
 done
-
-# Source files if they exist
-foreach file (`echo $sources`)
-if [[ -f "$ZSHCONF/$file" ]]; then
-    source "$ZSHCONF/$file"
-fi
-end
-
-# Eval if installed
-hash zoxide 2>/dev/null && eval "$(zoxide init zsh --cmd cd)"
-hash starship 2>/dev/null && eval "$(starship init zsh)"
+unset f
 
 # zprof
-
-export PATH="$HOME/.local/bin:$PATH"
-
-# Carapace - Completions with descriptions
-if hash carapace 2>/dev/null; then
-    zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
-    zstyle ':completion:*:git:*' group-order 'main commands' 'alias commands' 'external commands'
-    export CARAPACE_MATCH=1
-    source <(carapace _carapace)
-fi

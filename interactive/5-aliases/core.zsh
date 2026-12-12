@@ -1,11 +1,9 @@
 # Core aliases I expect everywhere, alias fails quietly if a command isnt installed
 alias mv='mv -v'
 alias cls='clear'
-# alias n='nvim'
-# alias n='neovide --no-fork'
 alias b='btop'
 alias cd..='cd ..'
-# cd and open nvim, defined as a func so not highlighted red in term
+# cd and open nvim
 cn() {
     cd "$1" && nvim
 }
@@ -21,7 +19,7 @@ alias gac='git add . && git commit -m '
 alias gd='git diff'
 alias gds='git diff --staged'
 if hash difft 2>/dev/null; then
-  alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
+    alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
 fi
 alias gpl='git pull'
 alias gp='git push'
@@ -35,7 +33,6 @@ alias ll='eza --icons -l --group-directories-first'
 alias la='eza --icons -a --group-directories-first'
 alias lt='eza --icons -T'
 alias lta='eza --icons -Ta'
-
 # Vim
 alias vim="n"
 alias :w='exit'
@@ -43,6 +40,7 @@ alias :q='exit'
 alias :Q='exit'
 alias :wq='exit'
 
+# nvim alias with venv support
 n() {
     local venv_activated=0
 
@@ -61,5 +59,5 @@ n() {
     fi
 }
 
-# nvim scratch buffer
+# nvim scratch buffer, fyi: configure nvim to handle NVIM_SCRATCH
 alias ns="NVIM_SCRATCH=1 nvim +'setlocal buftype=nofile bufhidden=wipe noswapfile'"

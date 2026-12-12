@@ -8,6 +8,11 @@ and the rest of the files should be placed in $HOME/.config/zsh/
 
 On first run the plugins are auto installed.
 
+### Layout
+- `core/` always sourced (including agents). Purpose: environment setup.
+- `interactive/` only sourced when agents undetected, prefixes set load order.
+- Add `local_*.zsh` in either for machine-specific setup (gitignored).
+
 For all aliases to function properly, you should have the following packages installed:
 - Zoxide (Advanced cd)
 - Eza (ls with icons)
