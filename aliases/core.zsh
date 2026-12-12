@@ -5,10 +5,9 @@ alias cls='clear'
 # alias n='neovide --no-fork'
 alias b='btop'
 alias cd..='cd ..'
-alias cd='z'
 # cd and open nvim, defined as a func so not highlighted red in term
 cn() {
-    z "$1" && nvim .
+    cd "$1" && nvim
 }
 alias wifi='nmcli dev wifi list'
 
@@ -20,6 +19,7 @@ alias gb='git branch '
 alias gc='git commit -m '
 alias gac='git add . && git commit -m '
 alias gd='git diff'
+alias gds='git diff --staged'
 if hash difft 2>/dev/null; then
   alias gdd='git -c diff.external="difft --color=always --width=$COLUMNS" diff --ext-diff'
 fi

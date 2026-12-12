@@ -43,7 +43,7 @@ fi
 end
 
 # Eval if installed
-hash zoxide 2>/dev/null && eval "$(zoxide init zsh)"
+hash zoxide 2>/dev/null && eval "$(zoxide init zsh --cmd cd)"
 hash starship 2>/dev/null && eval "$(starship init zsh)"
 
 # zprof
