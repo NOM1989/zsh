@@ -78,3 +78,6 @@ if hash claude 2>/dev/null; then
   autoload -Uz add-zsh-hook
   add-zsh-hook zshaddhistory _ask_nohist
 fi
+
+alias c='claude'
+alias cr='claude -c'

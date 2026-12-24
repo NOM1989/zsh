@@ -25,6 +25,14 @@ alias gpl='git pull'
 alias gp='git push'
 alias gco='git checkout '
 alias lz='lazygit'
+# git log in tv (args pass through, e.g. `gl main..feat -- src`); plain graph if tv is missing
+gl() {
+  if (( $+commands[tv] )) && git rev-parse --git-dir &>/dev/null; then
+    GLOG_ARGS="${(j: :)${(qq)@}}" tv glog
+  else
+    git log --oneline --graph --decorate "$@"
+  fi
+}
 
 # ls with icons
 alias l='eza --icons --group-directories-first'
