@@ -62,11 +62,34 @@ if hash claude 2>/dev/null; then
     local text; text=$(_input _glow 'Ask Claude to rephrase?' "$@") || return
     _ask _glow sonnet "Rephrase, merging only repeated points. Keep every idea, the tone and point of view. Output only the new text:"$'\n\n'"$text"
   }
+
+  # print, and copy if it is a commit message rather than an error
+  _copy_commit() {
+    local out=$(<&0)
+    print -r -- $out
+    [[ $out == (feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(|\(*\))(|!):\ * ]] || return 1
+    print -rn -- $out | wl-copy
+  }
+
+  # mc: suggest and copy a commit message for the staged changes, args are extra context
+  _mc() {
+    local diff; diff=$(git diff --staged --no-ext-diff --no-color --stat --patch) || return
+    [[ -n $diff ]] || { print -u2 'failed: nothing staged'; return 1 }
+    local prompt="Suggest one Conventional Commits subject line for the staged diff: type(optional-scope): description.
+Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+Imperative mood, lowercase description, no trailing full stop, under 72 characters.
+Match the scopes used in the recent commits. Output only the subject line, as plain text."
+    (( $# )) && prompt+=$'\n\n'"Context from the author: $*"
+    prompt+=$'\n\n'"Recent commits:"$'\n'"$(git log -15 --format=%s 2>/dev/null)"
+    # one argument can't exceed 128KB, so cut long diffs
+    _ask _copy_commit haiku "$prompt"$'\n\n'"Staged diff:"$'\n'"${diff[1,30000]}"
+  }
 fi
 
 # Aliases
 if hash claude 2>/dev/null; then
   alias mraw='noglob _ask cat haiku'
+  alias mc='noglob _mc'
   if hash glow 2>/dev/null; then
     alias m='noglob _ask _glow haiku'
     alias me='noglob _me'
@@ -74,7 +97,7 @@ if hash claude 2>/dev/null; then
   fi
 
   # keep out of $HISTFILE
-  _ask_nohist() { [[ ${1%%$'\n'} != (m|me|mr|mraw)(|[[:space:]]*) ]] || return 2 }
+  _ask_nohist() { [[ ${1%%$'\n'} != (m|mc|me|mr|mraw)(|[[:space:]]*) ]] || return 2 }
   autoload -Uz add-zsh-hook
   add-zsh-hook zshaddhistory _ask_nohist
 fi
