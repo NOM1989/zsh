@@ -7,7 +7,13 @@ alias cd..='cd ..'
 cn() {
   cd "$1" && nvim
 }
+# Timezone picker; args prefill the search, e.g. `tz paris`
+tz() {
+  tv tz ${*:+"--input=$*"}
+}
 alias wifi='nmcli dev wifi list'
+# Current volume, e.g. 80% (or 80% muted)
+alias vol="wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf \"%.0f%%%s\\n\", \$2*100, /MUTED/ ? \" muted\" : \"\"}'"
 
 # Git
 alias g='git status --short'
