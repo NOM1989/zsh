@@ -104,3 +104,5 @@ fi
 
 alias c='claude'
 alias cr='claude -c'
+# Sort uncommitted dotfiles changes into suggested commits (see functions/dotsup)
+autoload -Uz $ZSHCONF/functions/dotsup

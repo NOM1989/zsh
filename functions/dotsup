@@ -1,0 +1,31 @@
+#autoload
+# dotsup: have Claude sort mixed uncommitted dotfiles changes into suggested commits
+# Args are added as extra instructions, e.g. `dotsup leave flake.lock out`
+# Autoloaded from interactive/5-aliases/ai.zsh, this file is the function body.
+emulate -L zsh
+
+local repo=$HOME/dotfiles
+[[ -n $(git -C $repo status --porcelain) ]] || { print 'nothing to sort: no uncommitted changes'; return }
+
+local prompt='Organise the uncommitted changes in this dotfiles repo into a series of commits for me to approve.
+
+1. Read everything first: staged, unstaged and untracked. The staged/unstaged split means nothing. Read the README and recent commits for the layout and my style.
+2. Until I approve, leave my files, index, branches and running system alone. Build the series in a scratch clone outside the repo.
+3. Group by purpose, not by file, splitting files where needed. Order the commits so each one evaluates on its own.
+4. Tidy only what these changes touch: cut comments that restate the code or describe old states, keep the ones that explain why. Put things in the module they belong in. Remove leftovers.
+5. Keep behaviour the same unless it is an obvious bug, and list every behaviour change. This repo is shared with my Arch laptop (standalone home-manager), so something missing on this machine is not proof that it is unused.
+6. Check that every commit evaluates for both NixOS and Arch, and that the final one builds, without switching. Compare the result with my current tree and explain any difference.
+7. Flag secrets, half-finished work and anything you are unsure belongs. Do not guess.
+
+Then reply with:
+- a numbered table: commit subject (Conventional Commits), what is in it, anything to note
+- behaviour changes, and what you could not check
+- other problems or outdated approaches you noticed, as suggestions only
+- the command to review the series
+
+Finish by asking which commits to apply. Once I answer, check that my tree has not changed since you read it, stash the originals as a backup, and commit only what I approved to the current branch. Keep anything I rejected as uncommitted changes. Never push or switch.'
+
+(( $# )) && prompt+=$'\n\nAlso: '"$*"
+
+# subshell, so the current directory stays put
+( cd $repo && claude $prompt )

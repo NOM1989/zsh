@@ -11,6 +11,8 @@ cn() {
 tz() {
   tv tz ${*:+"--input=$*"}
 }
+# Tailscale account switcher
+alias ts='tv tailscale'
 alias wifi='nmcli dev wifi list'
 # Current volume, e.g. 80% (or 80% muted)
 alias vol="wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf \"%.0f%%%s\\n\", \$2*100, /MUTED/ ? \" muted\" : \"\"}'"
@@ -19,6 +21,7 @@ alias vol="wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf \"%.0f%%%s\\n\",
 alias g='git status --short'
 alias gs='git status '
 alias ga='git add '
+alias ga.='git add .'
 alias gb='git branch '
 alias gc='git commit -m '
 alias gac='git add . && git commit -m '
@@ -39,6 +42,9 @@ gl() {
     git log --oneline --graph --decorate "$@"
   fi
 }
+
+# Add a Claude badge to README.md and create AI_USAGE.md (see functions/gai)
+autoload -Uz $ZSHCONF/functions/gai
 
 # ls with icons
 alias l='eza --icons --group-directories-first'
@@ -72,6 +78,10 @@ n() {
     deactivate
   fi
 }
+
+if hash wl-copy 2>/dev/null; then
+  alias pwd="pwd && pwd | wl-copy -n"
+fi
 
 # nvim scratch buffer, fyi: configure nvim to handle NVIM_SCRATCH
 alias ns="NVIM_SCRATCH=1 nvim +'setlocal buftype=nofile bufhidden=wipe noswapfile'"

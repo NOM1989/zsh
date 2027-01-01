@@ -1,0 +1,71 @@
+#autoload
+# gai: add an "Assisted-by: Claude" badge to README.md and create AI_USAGE.md
+# Autoloaded from interactive/5-aliases/core.zsh, this file is the function body.
+# no_multibyte: treat files as bytes, so odd encodings survive untouched
+emulate -L zsh -o no_multibyte
+
+local badge='[![Assisted-by: Claude](https://img.shields.io/badge/Assisted--by-Claude-D97757?logo=claude&logoColor=white)](AI_USAGE.md)'
+local usage='# How I used AI
+
+- **What I did:**
+- **What AI did:**
+- **How I checked it:**'
+
+local root; root=$(git rev-parse --show-toplevel 2>/dev/null)
+[[ -n $root ]] || { print -u2 'failed: not in a git repo'; return 1 }
+local readme=$root/README.md ai_usage=$root/AI_USAGE.md
+
+# README.md
+if [[ ! -e $readme ]]; then
+  print -rl -- "# ${root:t}" '' $badge > $readme || return 1
+  print 'created README.md'
+else
+  # the trailing x stops $() from eating final newlines
+  local text; text=$(cat -- $readme && print -n x) || return 1
+  local -a lines=( "${(@ps:\n:)${text%x}}" )
+  local cr; [[ $lines[1] == *$'\r' ]] && cr=$'\r'
+
+  # find the title and any existing badge, skipping fenced code blocks
+  local i line fence title=0 found=0
+  local MATCH MBEGIN MEND; local -a match mbegin mend
+  for (( i = 1; i <= $#lines; i++ )); do
+    line=${lines[i]%$'\r'}
+    if [[ $line =~ '^ {0,3}(`{3,}|~{3,})(.*)$' ]]; then
+      if [[ -z $fence ]]; then
+        # backticks after ``` mean inline code, not a fence
+        [[ $match[1] == '`'* && $match[2] == *'`'* ]] || { fence=$match[1]; continue }
+      elif [[ $match[1] == $fence* && $match[2] != *[^[:space:]]* ]]; then
+        fence=; continue
+      fi
+    fi
+    [[ -n $fence ]] && continue
+    [[ $line == *"$badge"* ]] && { found=1; break }
+    (( ! title )) && [[ $line == '# '* ]] && title=$i
+  done
+
+  if (( found )); then
+    print 'skipped README.md (badge already there)'
+  else
+    # reuse blank lines already around the insertion point, add the missing ones
+    local at=$title; local -a new=( "$badge$cr" )
+    if (( title )); then
+      if (( title + 2 <= $#lines )) && [[ -z ${lines[title+1]%$'\r'} && -z ${lines[title+2]%$'\r'} ]]; then
+        (( at++ ))
+      else
+        new=( "$cr" $new )
+      fi
+    fi
+    (( at < $#lines )) && [[ -n ${lines[at+1]%$'\r'} ]] && new+=( "$cr" )
+    lines=( "${(@)lines[1,at]}" "${(@)new}" "${(@)lines[at+1,-1]}" )
+    print -rn -- "${(@pj:\n:)lines}" >| $readme || return 1
+    print 'updated README.md'
+  fi
+fi
+
+# AI_USAGE.md: never touch an existing one (-h: nor a dangling symlink)
+if [[ -e $ai_usage || -h $ai_usage ]]; then
+  print 'skipped AI_USAGE.md (already exists)'
+else
+  print -r -- $usage > $ai_usage || return 1
+  print 'created AI_USAGE.md'
+fi
